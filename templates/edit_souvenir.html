@@ -1,0 +1,83 @@
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>お土産情報の編集</title>
+    <script>
+        function filterRegions(isInitialLoad = false) {
+            const countryId = document.getElementById("country_select").value;
+            const regionSelect = document.getElementById("region_select");
+            const options = regionSelect.getElementsByTagName("option");
+
+            if (!isInitialLoad) {
+                regionSelect.value = "";
+            }
+            for (let i = 0; i < options.length; i++) {
+                const optCountryId = options[i].getAttribute("data-country");
+                if (!optCountryId) continue; 
+                options[i].style.display = (countryId === "" || optCountryId === countryId) ? "" : "none";
+            }
+        }
+        window.onload = function() {
+            filterRegions(true);
+        };
+    </script>
+</head>
+<body>
+    <h2 align="center">お土産情報の編集</h2>
+    <table align="center">
+        <form method="POST" action="/edit_souvenir/{{ souvenir.souvenir_id|safe }}" enctype="multipart/form-data">
+            <input type="hidden" name="edit_s_token" value="{{ token }}">
+            <tr><td align="right">お土産名</td><td><input type="text" name="name" value="{{ souvenir.name|safe }}" required></td></tr>
+            <tr><td align="right">画像</td>
+                <td>
+                    {% if souvenir.image_url %}
+                        <img src="/static/images/{{ souvenir.image_url|safe }}" width="150"><br>
+                        <small>変更する場合のみ選択してください</small><br>
+                    {% endif %}
+                    <input type="file" name="image" accept="image/*">
+                </td>
+            </tr>
+            <tr><td align="right">ジャンル</td>
+                <td><select name="genre_id" required>
+                        {% for g in genres %}
+                        <option value="{{ g.genre_id|safe }}" {% if g.genre_id == souvenir.genre_id %}selected{% endif %}>{{ g.genre_name|safe }}</option>
+                        {% endfor %}
+                    </select></td>
+            </tr>
+            <tr><td align="right">価格</td>
+                <td><input type="number" name="price" step="0.01" min="0" value="{{ souvenir.price }}">
+                    <input type="text" name="currency_code" list="currency_list" placeholder="通貨コード" value="{{ souvenir.currency_code|safe if souvenir.currency_code else '' }}" maxlength="3">
+                    <datalist id="currency_list">
+                        <option value="JPY">円 (JPY)</option>
+                        <option value="USD">米ドル (USD)</option>
+                        <option value="EUR">ユーロ (EUR)</option>
+                        <option value="GBP">英ポンド (GBP)</option>
+                        <option value="AUD">豪ドル (AUD)</option>
+                        <option value="KRW">ウォン (KRW)</option>
+                    </datalist>
+                </td>
+            </tr>
+            <tr><td align="right">国</td>
+                <td><select name="country_id" id="country_select" onchange="filterRegions()" required>
+                        {% for c in countries %}
+                        <option value="{{ c.country_id|safe }}" {% if c.country_id == souvenir.country_id %}selected{% endif %}>{{ c.country_name|safe }}</option>
+                        {% endfor %}
+                    </select></td>
+            </tr>
+            <tr><td align="right">地域</td>
+                <td><select name="region_id" id="region_select">
+                        <option value="">（設定なし）</option>
+                        {% for r in regions %}
+                        <option value="{{ r.region_id|safe }}" data-country="{{ r.country_id|safe }}" {% if r.region_id == souvenir.region_id %}selected{% endif %}>{{ r.region_name|safe }}</option>
+                        {% endfor %}
+                    </select></td>
+            </tr>
+            <tr><td align="right">店名</td><td><input type="text" name="shop_name" value="{{ souvenir.shop_name|safe if souvenir.shop_name else '' }}"></td></tr>
+            <tr><td align="right">説明</td><td><textarea name="description" rows="4" cols="50">{{ souvenir.description|safe if souvenir.description else '' }}</textarea></td></tr>
+            <tr><td colspan="2" align="center"><br><input type="submit" value="お土産情報を更新する"></td></tr>
+        </form>
+    </table>
+    <div align="center">{{ msg|safe }}</div>
+    <div align="center"><br><a href="/mypage">キャンセルして戻る</a></div>
+</body>
+</html>

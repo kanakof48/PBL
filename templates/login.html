@@ -1,0 +1,19 @@
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>ログイン</title>
+</head>
+<body>
+    <h2 align="center">ログイン</h2>
+    <table align="center">
+        <form method="POST" action="login">
+            <input type="hidden" name="login_token" value="{{ token|safe }}">
+            <tr><td align="right">メールアドレス</td><td><input type="email" name="email" required></td></tr>
+            <tr><td align="right">パスワード</td><td><input type="password" name="passwd" required></td></tr>
+            <tr><td colspan="2" align="right"><input type="submit" value="認証"></td></tr>
+        </form>
+    </table>  
+    <div align="center">{{ msg|safe }}</div> 
+    <div align="center"><a href="make">新規会員登録</a></div>
+</body>
+</html>

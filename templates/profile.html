@@ -1,0 +1,62 @@
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>登録情報の確認/編集</title>
+    <script>
+        function filterRegions(isInitialLoad = false) {
+            const countryId = document.getElementById("country_select").value;
+            const regionSelect = document.getElementById("region_select");
+            const options = regionSelect.getElementsByTagName("option");
+
+            if (!isInitialLoad) {
+                regionSelect.value = "";
+            }
+            for (let i = 0; i < options.length; i++) {
+                const optCountryId = options[i].getAttribute("data-country");
+                if (!optCountryId) continue; 
+                options[i].style.display = (countryId === "" || optCountryId === countryId) ? "" : "none";
+            }
+        }
+        window.onload = function() {
+            filterRegions(true);
+        };
+    </script>
+</head>
+
+<body>
+    <h2 align="center">登録情報の確認/編集</h2>
+    <table align="center">
+        <form method="POST" action="profile">
+            <input type="hidden" name="profile_token" value="{{ token|safe }}">
+            <tr><td align="right">メールアドレス</td><td>{{ user.email|safe }} <small style="color: gray;">(変更不可)</small></td></tr>
+            <tr><td align="right">ユーザー名</td><td>{{ user.username|safe }} <small style="color: gray;">(変更不可)</small></td></tr>
+            <tr><td align="right">パスワード</td><td>******** <small style="color: gray;">(変更不可)</small></td></tr>
+            <tr><td colspan="2"><hr></td></tr>
+            <tr><td align="right">出身国</td>
+                <td><select name="country_id" id="country_select" onchange="filterRegions()" required>
+                        {% for c in countries %}
+                        <option value="{{ c.country_id|safe }}" {% if c.country_id == user.country_id %}selected{% endif %}>{{ c.country_name|safe }}</option>
+                        {% endfor %}
+                    </select></td>
+            </tr>
+            <tr><td align="right">出身地域</td>
+                <td><select name="region_id" id="region_select">
+                        <option value="">（設定なし）</option>
+                        {% for r in regions %}
+                        <option value="{{ r.region_id|safe }}" data-country="{{ r.country_id|safe }}" {% if r.region_id == user.region_id %}selected{% endif %}>{{ r.region_name|safe }}</option>
+                        {% endfor %}
+                    </select></td>
+            </tr>
+            <tr><td align="right">年齢</td><td><input type="number" name="age" min="0" value="{{ user.age }}"></td></tr>
+            <tr><td align="right">性別</td>
+                <td><input type="radio" name="gender" value="male" {% if user.gender == 'male' %}checked{% endif %}>男性
+                    <input type="radio" name="gender" value="female" {% if user.gender == 'female' %}checked{% endif %}>女性
+                    <input type="radio" name="gender" value="no_answer" {% if user.gender == 'no_answer' %}checked{% endif %}>回答しない
+                </td>
+            </tr>
+            <tr><td colspan="2" align="center"><br><input type="submit" value="プロフィールを更新する"></td></tr>
+        </form>
+    </table>
+    <div align="center"><br><a href="/mypage">キャンセルして戻る</a></div>
+</body>
+</html>

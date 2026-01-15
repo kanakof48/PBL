@@ -1,0 +1,177 @@
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>マイページ - {{ session['username'] }}</title>
+    <style>
+        /* 横スクロール対応のカード並び */
+        .scroll-wrapper { display: flex; gap: 15px; overflow-x: auto; padding: 10px 0; }
+        .card { flex: 0 0 180px; border: 1px solid #eee; border-radius: 8px; text-decoration: none; color: black; font-size: 0.9em; }
+        .card:hover { box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .card img { width: 100%; height: 120px; object-fit: cover; border-radius: 8px 8px 0 0; }
+        .card-info { padding: 8px; }
+        .card-no-image { width: 100%; height: 120px; background: #eee; display: flex; align-items: center; justify-content: center; color: #999; border-radius: 8px 8px 0 0; }
+    </style>
+</head>
+
+<body>
+<div style="width: 85%; margin: 0 auto; padding-bottom: 50px;">
+    <div style="padding-top: 15px; padding-bottom: 10px;">
+        <table width="100%">
+            <tr><td align="left">
+                    <h1 style="margin: 0; font-size: 1.5em;">{{ user.username|safe }} さんのマイページ</h1>
+                </td>
+                <td align="right">
+                    <a href="/profile" style="color : rgb(2, 8, 37);">登録情報の確認/編集</a>　　
+                    <a href="/home"  style="color : black";>← ホームへ戻る</a>
+                </td>
+            </tr>
+        </table>
+    </div>
+    <hr style="border: 0; border-top: 2px solid black;">
+    <div>
+        <div style="padding: 10px;">
+            <h2 style="margin: 0;">♥ お気に入り</h2>
+        </div>
+        <hr>
+        <div class="scroll-wrapper">
+            {% for s in favs %}
+            <a href="/detail/{{ s.souvenir_id|safe }}" class="card">
+                {% if s.image_url %}
+                    <img src="/static/images/{{ s.image_url|safe }}">
+                {% else %}
+                    <div class="card-no-image">No Image</div>
+                {% endif %}
+                <div class="card-info">
+                    <strong>{{ s.name|safe }}</strong><br>
+                    <small>({{ s.country_name|safe }})</small><br>
+                    <span style="color: orange;">★{{ s.average_rating }}</span>
+                </div>
+            </a>
+            {% else %}
+            <p><small>お気に入りを追加すると、そのお土産が表示されます。</small></p>
+            {% endfor %}
+        </div>
+    </div>
+    <div>
+        <div style="padding: 10px;">
+            <table width="100%">
+                <tr><td align="left">
+                        <h2 style="margin: 0;">✈︎ 旅行予定</h2>
+                    </td>
+                    <td align="right">
+                        <a href="/add_travelplan"  style="background:blue; color:white; padding: 3px 10px; border-radius: 3px;">+ 予定を追加</a>
+                    </td>
+                </tr>
+            </table>
+        </div>
+        <hr>
+        {% for p in travel_plans %}
+        <div style="padding: 10px;">
+            <table width="100%">
+                <tr><td align="left" style="vertical-align: middle;">
+                            <strong style="font-size: 1.3em; color: rgb(59, 108, 242);">📍 {{ p.country_name|safe }}{% if p.region_name %} / {{ p.region_name|safe }}{% endif %}</strong>
+                    </td>
+                    <td align="right" style="vertical-align: middle;">
+                        <form action="/delete_travelplan/{{ p.plan_id|safe }}" method="POST">
+                            <input type="hidden" name="mypage_token" value="{{ token|safe }}">
+                            <input type="submit" value="予定を消す" onclick="return confirm('この予定を削除しますか？')" style="color:red;">
+                        </form>
+                    </td>
+                </tr>
+            </table>
+            <div class="scroll-wrapper">
+                {% for s in p.souvenirs %}
+                <a href="/detail/{{ s.souvenir_id|safe }}" class="card">
+                    {% if s.image_url %}
+                        <img src="/static/images/{{ s.image_url|safe }}">
+                    {% else %}
+                        <div class="card-no-image">No Image</div>
+                    {% endif %}
+                    <div class="card-info">
+                        <strong>{{ s.name|safe }}</strong><br>
+                        <span style="color: orange;">★{{ s.average_rating }}</span>
+                    </div>
+                </a>
+                {% else %}
+                <p><small>このエリアのお土産はまだ投稿されていません。</small></p>
+                {% endfor %}
+            </div>
+            <hr style="border: 0; border-top: 1px dotted lightgrey;">
+        </div>
+        {% else %}
+        <p><small>予定を追加すると、その国のお土産がおすすめされます。</small></p>
+        {% endfor %}
+    </div>
+    <div>
+        <div style="padding: 10px;">
+            <table width="100%">
+                <tr><td align="left">
+                        <h2 style="margin: 0;">📝 投稿したお土産</h2>
+                    </td>
+                    <td align="right">
+                        <a href="/post"  style="background:blue; color:white; padding: 3px 10px; border-radius: 3px;">+ 新規投稿</a>
+                    </td>
+                </tr>
+            </table>
+        </div>
+        <hr>
+        <div>
+            {% for s in my_posts %}
+            <div style="padding: 10px;">
+                <table width="100%">
+                    <tr><td align="left">
+                            <strong>{{ s.name|safe }}</strong> ({{ s.country_name|safe }})<br>
+                            <small>
+                                投稿日：{{ s.created_at.strftime('%Y/%m/%d') }}
+                                {% if s.updated_at and s.updated_at.strftime('%Y%m%d%H%M%S') > s.created_at.strftime('%Y%m%d%H%M%S') %}
+                                     | 最終更新日：{{ s.updated_at.strftime('%Y/%m/%d') }}
+                                {% endif %}
+                            </small>
+                        </td>
+                        <td align="right">
+                            <a href="/edit_souvenir/{{ s.souvenir_id|safe }}" style="background:orange; color:black; padding: 3px 10px; border-radius: 3px;">編集</a>
+                            <a href="/detail/{{ s.souvenir_id|safe }}" style="background:gainsboro; color:black; padding: 3px 10px; border-radius: 3px;">表示</a>
+                        </td>
+                    </tr>
+                </table>
+                <hr style="border: 0; border-top: 1px solid lightgrey;">
+            </div>
+            {% else %}
+            <p><small>まだお土産を投稿していません。</small></p>
+            {% endfor %}
+        </div>
+    </div>
+    <div>
+        <div style="padding: 10px;">
+            <h2 style="margin: 0;">💬 投稿したレビュー</h2>
+        </div>        
+        <hr>
+        <div>
+            {% for r in my_reviews %}
+            <div style="background: rgb(249, 248, 248); padding: 10px; border-radius: 5px; margin-bottom: 10px;">
+                <table width="100%">
+                    <tr><td align="left">
+                            <strong>{{ r.souvenir_name|safe }}</strong> へのレビュー：{{ r.title|safe }}
+                            <span style="color: orange;">★{{ r.rating }}</span><br>
+                            <small>
+                                投稿日：{{ r.created_at.strftime('%Y/%m/%d') }}
+                                {% if r.updated_at and r.updated_at.strftime('%Y%m%d%H%M%S') > r.created_at.strftime('%Y%m%d%H%M%S') %}
+                                     / 最終更新日：{{ r.updated_at.strftime('%Y/%m/%d') }}
+                                {% endif %}
+                            </small>
+                        </td>
+                        <td align="right">
+                            <a href="/edit_review/{{ r.review_id|safe }}" style="background:orange; color:black; padding: 3px 10px; border-radius: 3px;">編集</a>
+                            <a href="/detail/{{ r.souvenir_id|safe }}" style="background:gainsboro; color:black; padding: 3px 10px; border-radius: 3px;">表示</a>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+            {% else %}
+            <p><small>まだレビューを投稿していません。</small></p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+</body>
+</html>

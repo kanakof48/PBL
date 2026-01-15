@@ -1,0 +1,146 @@
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>お土産の検索・共有サイト</title>
+    <style>
+        .grid-wrapper { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; padding: 10px 0;}
+        .card { flex: 0 0 180px; border: 1px solid #eee; border-radius: 8px; text-decoration: none; color: black; font-size: 0.9em; background: white; }
+        .card:hover { box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .card img { width: 100%; height: 120px; object-fit: cover; border-radius: 8px 8px 0 0; }
+        .card-info { padding: 8px; }
+        .card-no-image { width: 100%; height: 120px; background: #eee; display: flex; align-items: center; justify-content: center; color: #999; border-radius: 8px 8px 0 0; }
+    </style>
+</head>
+
+<body>
+<div style="width: 85%; margin: 0 auto; padding-bottom: 50px;">
+    
+    <div style="padding-top: 15px; padding-bottom: 10px;">
+        <table width="100%">
+            <tr>
+                <td align="left">
+                    <h1 style="margin: 0; font-size: 1.5em;">✈️ お土産の検索・共有サイト</h1>
+                </td>
+                <td align="right">
+                    <small>
+                        こんにちは <strong>{% if session['user_id'] %}{{ username|safe }}{% else %}ゲスト{% endif %}</strong> さん
+                    </small><br>
+                    {% if session['user_id'] %}
+                        <a href="/mypage" style="color: rgb(0, 109, 252);">マイページ</a>｜
+                        <a href="/logout" style="color: rgb(0, 109, 252);">ログアウト</a>
+                    {% else %}
+                        <a href="/login" style="color: rgb(0, 109, 252);">ログイン</a>｜
+                        <a href="/make" style="color: rgb(0, 109, 252);">会員登録</a>
+                    {% endif %}
+                </td>
+            </tr>
+        </table>
+    </div>
+    <hr style="border: 0; border-top: 2px solid black;">
+
+    <div style="padding: 30px 0; text-align: center;">
+        <form action="/search" method="GET">
+            <input type="text" name="keyword" placeholder="お土産の名前やキーワードで検索..." style="width: 50%; padding: 10px; border-radius: 20px; border: 1px solid #ccc;">
+            <input type="submit" value="検索" style="padding: 10px 25px; border-radius: 20px; background: #333; color: white; border: none; cursor: pointer;">
+        </form>
+    </div>
+    
+    <div style="padding: 10px;">
+        <h2 style="margin: 0;">🗾 日本国内から探す</h2>
+    </div>
+    <hr>
+    <div style="padding: 10px; background: #fafafa; border-radius: 5px;">
+        {% for area, regions in regions_by_area.items() %}
+        <div padding: 10px;>
+            <span style="font-weight: bold; color: #666; width: 100px; display: inline-block;">{{ area|safe }}</span>
+            {% for r in regions %}
+                <a href="/search?region_id={{ r.region_id|safe }}&country_id=107" style="text-decoration: none; color: #007bff; font-size: 0.9em;">{{ r.name_jp|safe }}</a>
+            {% endfor %}
+            <hr style="border: 0; border-top: 1px dotted lightgrey;">
+        </div>
+        {% endfor %}
+    </div>
+
+    <table width="100%" style="margin-top: 30px;">
+        <tr>
+            <td width="48%" style="vertical-align: top;">
+                <div style="padding: 10px;"><h2 style="margin: 0;">🌍 人気旅行先（海外）から探す</h2></div>
+                <hr>
+                <div style="display: flex; flex-wrap: wrap; gap: 8px; padding: 10px;">
+                    {% for c in countries %}
+                        <a href="/search?country_id={{ c.country_id|safe }}" style="padding: 5px 10px; border: 1px solid #ddd; border-radius: 5px; text-decoration: none; color: #333; font-size: 0.9em; background: white;">{{ c.country_name|safe }}</a>
+                    {% endfor %}
+                </div>
+            </td>
+            <td width="4%"></td>
+            <td width="48%" style="vertical-align: top;">
+                <div style="padding: 10px;"><h2 style="margin: 0;">🍭 ジャンルから探す</h2></div>
+                <hr>
+                <div style="display: flex; flex-wrap: wrap; gap: 8px; padding: 10px;">
+                    {% for g in genres %}
+                        <a href="/search?genre_id={{ g.genre_id|safe }}" style="padding: 5px 10px; border: 1px solid #ddd; border-radius: 5px; text-decoration: none; color: #333; font-size: 0.9em; background: white;">{{ g.genre_name|safe }}</a>
+                    {% endfor %}
+                </div>
+            </td>
+        </tr>
+    </table>
+
+    <div style="margin-top: 40px;">
+        <div style="padding: 10px;">
+            <table width="100%">
+                <tr>
+                    <td align="left"><h2 style="margin: 0;">🛍️ お土産一覧</h2></td>
+                    <td align="right"><a href="/search" style="font-size: 0.9em; color: #666;">▼ もっと見る</a></td>
+                </tr>
+            </table>
+        </div>
+        <hr>
+        <div class="grid-wrapper">
+            {% for s in souvenirs_list %}
+            <a href="/detail/{{ s.souvenir_id|safe }}" class="card">
+                {% if s.image_url %}
+                    <img src="/static/images/{{ s.image_url|safe }}">
+                {% else %}
+                    <div class="card-no-image">No Image</div>
+                {% endif %}
+                <div class="card-info">
+                    <strong>{{ s.name|safe }}</strong><br>
+                    <small>({{ s.country_name|safe }})</small>
+                </div>
+            </a>
+            {% else %}
+            <p><small>まだ登録がありません。</small></p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div style="margin-top: 40px;">
+        <div style="padding: 10px;">
+            <h2 style="margin: 0;">⭐️ 人気の高いお土産</h2>
+        </div>
+        <hr>
+        <div class="grid-wrapper">
+            {% for s in top_souvenirs %}
+            <a href="/detail/{{ s.souvenir_id|safe }}" class="card">
+                {% if s.image_url %}
+                    <img src="/static/images/{{ s.image_url|safe }}">
+                {% else %}
+                    <div class="card-no-image">No Image</div>
+                {% endif %}
+                <div class="card-info">
+                    <strong>{{ s.name|safe }}</strong><br>
+                    <small>({{ s.country_name|safe }})</small><br>
+                    {% if s.review_count > 0 %}
+                        <span style="color: orange;">★{{ s.average_rating }}</span>
+                        <small style="color: #666;">({{ s.review_count }}件)</small>
+                    {% else %}
+                        <small style="color: #bbb;">評価なし</small>
+                    {% endif %}
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+</body>
+</html>

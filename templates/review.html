@@ -1,0 +1,44 @@
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>レビューを投稿する</title>
+</head>
+<body>
+    <h2 align="center">「{{ souvenir.name|safe }}」のレビュー投稿</h2>
+    <table align="center">
+        <form method="POST" action="/review/{{ souvenir.souvenir_id|safe }}" enctype="multipart/form-data">
+            <input type="hidden" name="review_token" value="{{ token|safe }}">
+            <tr><td align="right">タイトル</td><td><input type="text" name="title"></td></tr>
+            <tr><td align="right">画像</td><td><input type="file" name="image" accept="image/*"></td></tr>
+            <tr><td align="right">評価</td>
+                <td><select name="rating" required>
+                        <option value="5">★★★★★ (5)</option>
+                        <option value="4">★★★★☆ (4)</option>
+                        <option value="3" selected>★★★☆☆ (3)</option>
+                        <option value="2">★★☆☆☆ (2)</option>
+                        <option value="1">★☆☆☆☆ (1)</option>
+                    </select></td>
+            </tr>
+            <tr><td align="right">購入場所</td><td><input type="text" name="purchase_location"></td></tr>
+            <tr><td align="right">購入日</td><td><input type="date" name="purchase_date"></td></tr>
+            <tr><td align="right">購入価格</td>
+                <td><input type="number" name="price" step="0.01" min="0">
+                    <input type="text" name="currency_code" list="currency_list" placeholder="通貨コード" maxlength="3">
+                    <datalist id="currency_list">
+                        <option value="JPY">円 (JPY)</option>
+                        <option value="USD">米ドル (USD)</option>
+                        <option value="EUR">ユーロ (EUR)</option>
+                        <option value="GBP">英ポンド (GBP)</option>
+                        <option value="AUD">豪ドル (AUD)</option>
+                        <option value="KRW">ウォン (KRW)</option>
+                    </datalist>
+                </td>
+            </tr>
+            <tr><td align="right">コメント</td><td><textarea name="comment" rows="4" cols="50"></textarea></td></tr>
+            <tr><td colspan="2" align="right"><input type="submit" value="投稿する"></td></tr>
+        </form>
+    </table>
+    <div align="center">{{ msg|safe }}</div> 
+    <div align="center"><br><a href="/detail/{{ souvenir.souvenir_id|safe }}">お土産詳細に戻る</a></div>
+</body>
+</html>

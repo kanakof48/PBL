@@ -1,0 +1,162 @@
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>{{ souvenir.name }} - 詳細</title>
+    <style>
+        .souvenir-image { max-width: 350px; height: auto; border: 1px solid #ddd; border-radius: 4px; }
+        .no-image { width: 300px; height: 200px; background: #eee; display: flex; align-items: center; justify-content: center; color: #999; }
+        .fav-button { background: white; border: 1px solid #ff4757; border-radius: 20px; padding: 8px 15px; color: #ff4757; font-weight: bold;}
+        .like-button { background: #fff; border: 1px solid #ccc; border-radius: 5px; padding: 3px 8px; font-size: 0.9em; }
+        .like-button:hover { background: #f0f0f0; }
+    </style>
+    <script>
+        function toggleFavorite(souvenirId) {
+        const btn = document.getElementById('fav-btn');    
+        fetch(`/favorite/${souvenirId}`, {
+            method: 'POST'
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.favorited) {
+                btn.innerHTML = '♥ お気に入り解除';
+                btn.style.background = '#ff4757';
+                btn.style.color = 'white';
+            } else {
+                btn.innerHTML = '♡ お気に入りにする';
+                btn.style.background = 'white';
+                btn.style.color = '#ff4757';
+            }
+        })
+        .catch(error => console.error('Error:', error));
+        }
+
+        function toggleLike(button, reviewId) {
+        fetch(`/like_review/${reviewId}`, {
+            method: 'POST'
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.like_count !== undefined) {
+                const countSpan = button.querySelector('.like-num');
+                countSpan.textContent = data.like_count;
+                if (data.liked) {
+                button.style.color = "#007bff";
+                button.style.borderColor = "#007bff";
+                } else {
+                button.style.color = "";
+                button.style.borderColor = "";
+                }
+            }
+        })
+        .catch(error => console.error('Error:', error));
+        }
+    </script>
+</head>
+<body>
+<div style="width: 85%; margin: 0 auto; padding-bottom: 50px;">
+    <p><a href="/home">← ホームに戻る</a></p>
+    <div style="padding-top: 15px;;">
+        <table width="100%">
+            <tr><td align="left">
+                    <h1 style="margin: 0; font-size: 24px; font-weight: bold;">{{ souvenir.name }}</h1>
+                </td>
+                <td align="right">
+                    <div class="post-info">（{{ souvenir.username|safe }} さん 投稿：{{ souvenir.created_at.strftime('%Y/%m/%d') }}
+                        {% if souvenir.updated_at and souvenir.updated_at.strftime('%Y%m%d%H%M%S') > souvenir.created_at.strftime('%Y%m%d%H%M%S') %}
+                            ｜最終更新日：{{ souvenir.updated_at.strftime('%Y/%m/%d') }}
+                        {% endif %}）</div>
+                </td>
+            </tr>
+        </table>
+    </div>
+    <hr style="border: 0; border-top: 2px solid black;">
+
+    <div style="display: flex; gap: 30px; margin-bottom: 30px; position: relative;">
+        <div style="flex-shrink: 0;">
+            {% if souvenir.image_url %}
+                <img src="/static/images/{{ souvenir.image_url|safe }}" class="souvenir-image">
+            {% else %}
+                <div class="no-image">No Image</div>
+            {% endif %}
+        </div>
+        <div style="flex-grow: 1; line-height: 2;">
+            <div style="position: absolute; right: 0; top: 0;">
+                <button type="button" class="fav-button" id="fav-btn" onclick="toggleFavorite({{ souvenir.souvenir_id|safe }})">
+                    {% if is_favorited %}
+                        ♥ お気に入り解除
+                    {% else %}
+                        ♡ お気に入りにする
+                    {% endif %}
+                </button>
+            </div>
+            <div><strong>国・地域：</strong> {{ souvenir.country_name|safe }} / {{ souvenir.region_name|safe if souvenir.region_name else '設定なし'}}</div>
+            <div><strong>ジャンル：</strong> {{ souvenir.genre_name|safe }}</div>
+            <div><strong>購入可能店舗：</strong> {{ souvenir.shop_name|safe if souvenir.shop_name else '不明'}}</div>
+            <div><strong>参考価格：</strong> {{ "{:,.2f}".format(souvenir.price) if souvenir.price else '-' }} {{ souvenir.currency_code|safe if souvenir.currency_code else '' }}</div>
+            <div>
+                <strong>評価平均：</strong> 
+                {% if souvenir.average_rating %}
+                    <span style="color: orange;">★</span> {{ souvenir.average_rating }} / 5.00
+                {% else %}
+                    ☆☆☆☆☆ （まだ評価がありません）
+                {% endif %}
+            </div>
+            <hr style="border: 0; border-top: 1px dotted lightgrey;">
+            <strong>説明：</strong><br>{{ souvenir.description|safe }}
+        </div>
+    </div>
+
+    <hr style="border: 0; border-top: 2px solid black;">
+    <div style="margin-bottom: 20px;">
+        <table width="100%">
+            <tr><td align="left">
+                    <h2 style="margin: 0;">レビュー</h2>
+                </td>
+                <td align="right">
+                    <a href="/review/{{ souvenir.souvenir_id|safe }}"  style="background:rgb(0, 119, 255); color:white; padding: 10px 15px; text-decoration:none; border-radius: 5px; font-weight: bold;">レビューを投稿する</a>
+                </td>
+            </tr>
+        </table>
+    </div>
+    {% for rev in reviews %}
+    <div style="border: 1px solid #ddd; padding: 15px; margin-bottom: 15px; border-radius: 8px; background: #fafafa;">
+        <div style="margin-bottom: 10px;">
+            <div>
+                <table width="100%" style="table-layout: fixed; border-collapse: collapse;">
+                    <tr><td align="left">
+                            <h3 style="margin: 0; display: inline-block;">{{ rev.title|safe }}</h3>
+                            <span style="font-size: 14px; color: #616060;">
+                                （{{ rev.username|safe }} さん 
+                                投稿日：{{ rev.created_at.strftime('%Y/%m/%d') }}
+                                {% if rev.updated_at and rev.updated_at.strftime('%Y%m%d%H%M%S') > rev.created_at.strftime('%Y%m%d%H%M%S') %}
+                                    ｜最終更新日：{{ rev.updated_at.strftime('%Y/%m/%d') }}
+                                {% endif %}）
+                            </span>
+                            <span style="color: orange;">★{% for i in range(rev.rating) %}★{% endfor %}</span>
+                        </td>
+                        <td align="right" style="width: 150px;">
+                            <button type="button" class="like-button" onclick="toggleLike(this, {{ rev.review_id }})" style="{% if rev.is_liked %}color: #007bff; border-color: #007bff;{% endif %}">
+                                👍 役に立った <span class="like-num">{{ rev.like_count or 0 }}</span>
+                            </button>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+        <p style="font-size: 0.9em; color: #555;">
+            <strong>購入場所：</strong> {{ rev.purchase_location|safe if rev.purchase_location else '-'}} / 
+            <strong>購入日：</strong> {{ rev.purchase_date or '-' }} / 
+            <strong>購入価格：</strong> {{ "{:,.2f}".format(rev.price) if rev.price else '-' }} {{ rev.currency_code|safe if rev.currency_code else '' }}
+        </p>
+        <p><strong>コメント：</strong><br>{{ rev.comment|safe if rev.comment else ''}}</p>
+        {% if rev.image_url %}
+            <br>
+            <img src="/static/images/{{ rev.image_url|safe }}" style="max-width: 250px; border-radius: 4px; margin-bottom: 10px;"><br>
+        {% endif %}
+    </div>
+    {% else %}
+    <p>まだレビューはありません。最初のレビューを投稿しませんか？</p>
+    {% endfor %}
+</div>
+</body>
+</html>

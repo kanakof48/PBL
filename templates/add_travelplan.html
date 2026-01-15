@@ -1,0 +1,53 @@
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>旅行予定の追加</title>
+    <script>
+        function filterRegions(isInitialLoad = false) {
+            const countryId = document.getElementById("country_select").value;
+            const regionSelect = document.getElementById("region_select");
+            const options = regionSelect.getElementsByTagName("option");
+
+            if (!isInitialLoad) {
+                regionSelect.value = "";
+            }
+            for (let i = 0; i < options.length; i++) {
+                const optCountryId = options[i].getAttribute("data-country");
+                if (!optCountryId) continue; 
+                options[i].style.display = (countryId === "" || optCountryId === countryId) ? "" : "none";
+            }
+        }
+        window.onload = function() {
+            filterRegions(true);
+        };
+    </script>
+</head>
+<body>
+    <h2 align="center">旅行予定を追加</h2>
+    <table align="center">
+        <form method="POST" action="add_travelplan">
+            <input type="hidden" name="plan_token" value="{{ token|safe }}">
+            <tr><td align="right">旅行先の国</td>
+                <td><select name="country_id" id="country_select" onchange="filterRegions()" required>
+                        <option value="">国を選択してください</option>
+                        {% for c in countries %}
+                        <option value="{{ c.country_id }}">{{ c.country_name|safe }}</option>
+                        {% endfor %}
+                    </select>
+                </td>
+            </tr>
+            <tr><td align="right">旅行先の地域</td>
+                <td><select name="region_id" id="region_select">
+                        <option value="">（指定なし）</option>
+                        {% for r in regions %}
+                        <option value="{{ r.region_id|safe }}" data-country="{{ r.country_id|safe }}">{{ r.region_name|safe }}</option>
+                        {% endfor %}
+                    </select>
+                </td>
+            </tr>
+            <tr><td colspan="2" align="center"><input type="submit" value="予定を登録する"></td></tr>
+        </form>
+    </table>
+    <div align="center"><a href="/mypage">マイページに戻る</a></div>
+</body>
+</html>

@@ -1,0 +1,102 @@
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>お土産一覧</title>
+    <style>
+        .grid-wrapper { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; padding: 10px 0; }
+        .card { border: 1px solid #eee; border-radius: 8px; text-decoration: none; color: black; font-size: 0.9em; background: white; }
+        .card:hover { box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .card img { width: 100%; height: 130px; object-fit: cover; border-radius: 8px 8px 0 0; }
+        .card-info { padding: 8px; }
+        .card-no-image { width: 100%; height: 130px; background: #eee; display: flex; align-items: center; justify-content: center; color: #999; border-radius: 8px 8px 0 0; }
+    </style>
+</head>
+
+<body>
+<div style="width: 85%; margin: 0 auto; padding-bottom: 50px;">
+
+    <div style="padding-top: 15px; padding-bottom: 10px;">
+        <table width="100%">
+            <tr>
+                <td align="left">
+                    <h1 style="margin: 0; font-size: 1.5em;">🛍️ お土産一覧</h1>
+                </td>
+                <td align="right">
+                    <a href="/home" style="color: black;">← ホームへ戻る</a>
+                </td>
+            </tr>
+        </table>
+    </div>
+    <hr style="border: 0; border-top: 2px solid black;">
+
+    <div style="background: #fafafa; padding: 20px; border-radius: 8px; margin-bottom: 30px; border: 1px solid #eee;">
+        <form action="/search" method="GET">
+            <input type="hidden" name="region_id" value="{{ request.args.get('region_id', '')|safe }}">
+            <table width="100%">
+                <tr>
+                    <td style="padding: 5px;">
+                        <small>キーワード</small><br>
+                        <input type="text" name="keyword" placeholder="商品名など..." value="{{ request.args.get('keyword', '')|safe }}" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                    </td>
+                    <td style="padding: 5px;">
+                        <small>国</small><br>
+                        <select name="country_id" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                            <option value="">すべての国</option>
+                            {% for c in countries %}
+                            <option value="{{ c.country_id|safe }}" {% if request.args.get('country_id') == c.country_id|string %}selected{% endif %}>{{ c.country_name|safe }}</option>
+                            {% endfor %}
+                        </select>
+                    </td>
+                    <td style="padding: 5px;">
+                        <small>ジャンル</small><br>
+                        <select name="genre_id" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                            <option value="">すべてのジャンル</option>
+                            {% for g in genres %}
+                            <option value="{{ g.genre_id|safe }}" {% if request.args.get('genre_id') == g.genre_id|string %}selected{% endif %}>{{ g.genre_name|safe }}</option>
+                            {% endfor %}
+                        </select>
+                    </td>
+                    <td style="padding: 5px;">
+                        <small>並び替え</small><br>
+                        <select name="sort" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                            <option value="newest" {% if request.args.get('sort') == 'newest' %}selected{% endif %}>最新順</option>
+                            <option value="rating" {% if request.args.get('sort') == 'rating' %}selected{% endif %}>評価順</option>
+                        </select>
+                    </td>
+                    <td style="padding: 5px; vertical-align: bottom;">
+                        <input type="submit" value="検索" style="background: #333; color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer; width: 100%;">
+                    </td>
+                </tr>
+            </table>
+        </form>
+    </div>
+
+    <div class="grid-wrapper">
+        {% for s in souvenirs %}
+        <a href="/detail/{{ s.souvenir_id|safe }}" class="card">
+            {% if s.image_url %}
+                <img src="/static/images/{{ s.image_url|safe }}">
+            {% else %}
+                <div class="card-no-image">No Image</div>
+            {% endif %}
+            <div class="card-info">
+                <strong>{{ s.name|safe }}</strong><br>
+                <small>({{ s.country_name|safe }})</small><br>
+                {% if s.review_count > 0 %}
+                    <span style="color: orange;">★{{ s.average_rating }}</span>
+                    <small style="color: #666;">({{ s.review_count }}件)</small>
+                {% else %}
+                    <small style="color: #bbb;">評価なし</small>
+                {% endif %}
+            </div>
+        </a>
+        {% else %}
+        <div style="grid-column: span 4; text-align: center; padding: 50px;">
+            <p><small>条件に一致するお土産が見つかりませんでした。</small></p>
+        </div>
+        {% endfor %}
+    </div>
+
+</div>
+</body>
+</html>
